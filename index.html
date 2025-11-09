@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>激熱、レスバ！</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <div id="title-screen">
+            <h1>激熱、レスバ！</h1>
+            <p class="subtitle">〜俺よりも口がうまいやつに会いにいく〜</p>
+            <p style="margin: 20px 0;">あなたの投稿に次々とレスバが仕掛けられる！<br>論破力を駆使して、全5戦を勝ち抜け！</p>
+            <button onclick="startGame()">ゲームスタート</button>
+        </div>
+
+        <div id="battle-screen">
+            <button class="help-btn" onclick="toggleHelp()">？</button>
+            <div class="battle-info">
+                <div class="enemy-name" id="enemy-name"></div>
+                <img id="enemy-image" src="" alt="敵キャラクター" class="enemy-image">
+                <div id="battle-message">相手が現れた！</div>
+                <div class="status-effects" id="player-status-effects"></div>
+            </div>
+
+            <div class="status-bars">
+                <div class="status-section">
+                    <div class="status-label">
+                        <span id="enemy-name-label">相手</span>
+                        <span id="enemy-hp-text">100/100</span>
+                    </div>
+                    <div class="status-bar">
+                        <div class="status-fill enemy-hp-fill" id="enemy-hp-bar" style="width: 100%">100%</div>
+                    </div>
+                </div>
+
+                <div class="status-section">
+                    <div class="status-label">
+                        <span>あなたの精神力</span>
+                        <span id="player-hp-text">100/100</span>
+                    </div>
+                    <div class="status-bar">
+                        <div class="status-fill hp-fill" id="player-hp-bar" style="width: 100%">100%</div>
+                    </div>
+                </div>
+
+                <div class="status-section">
+                    <div class="status-label">
+                        <span>あなたの冷静さ</span>
+                        <span id="player-calm-text">100/100</span>
+                    </div>
+                    <div class="status-bar">
+                        <div class="status-fill calm-fill" id="player-calm-bar" style="width: 100%">100%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="battle-log" id="battle-log"></div>
+
+            <h3 style="margin: 20px 0 10px 0;">コマンド</h3>
+            <div class="commands" id="commands"></div>
+        </div>
+
+        <div id="help-screen" class="modal">
+            <div class="modal-content">
+                <span class="close-btn" onclick="toggleHelp()">&times;</span>
+                <h2>用語説明</h2>
+                
+                <div class="help-section">
+                    <h3>💪 ステータス</h3>
+                    <div class="help-item">
+                        <strong>精神力：</strong>あなたの体力。0になると論破されて敗北。
+                    </div>
+                    <div class="help-item">
+                        <strong>冷静さ：</strong>コマンドの成功率に影響。低いとコマンドが不発になる。
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h3>🎯 論法</h3>
+                    <div class="help-item">
+                        <strong>【一般論】：</strong>バランス型。正論の威力が少し上がり、冷静さの防御力が少し上がる。
+                    </div>
+                    <div class="help-item">
+                        <strong>【詭弁家】：</strong>揚げ足特化。揚げ足とりの効果が大幅アップするが、正論の威力が下がる。
+                    </div>
+                    <div class="help-item">
+                        <strong>【擁護者】：</strong>防御型。反論の威力がアップし、使用時に冷静さが回復する。
+                    </div>
+                    <div class="help-item">
+                        <strong>【炎上覚悟】：</strong>ハイリスク・ハイリターン。全ダメージとクリティカル率が大幅アップするが、冷静さを消費する。
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h3>⚔️ 攻撃コマンド</h3>
+                    <div class="help-item">
+                        <strong>正論を述べる：</strong>基本攻撃。相手にダメージを与える。クリティカルが出ることがある。
+                    </div>
+                    <div class="help-item">
+                        <strong>揚げ足をとる：</strong>相手を弱体化させる。弱体化した相手からの攻撃ダメージを軽減する（最大50%）。弱体化は攻撃するたびに減少する。
+                    </div>
+                    <div class="help-item">
+                        <strong>反論：</strong>カウンター攻撃。ダメージを与えつつ、論法によっては冷静さが回復する。
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h3>🎒 アイテム</h3>
+                    <div class="help-item">
+                        <strong>冷たい水：</strong>冷静さを20回復。使用回数3回。
+                    </div>
+                    <div class="help-item">
+                        <strong>ねこ動画：</strong>冷静さを40回復。使用回数1回。
+                    </div>
+                    <div class="help-item">
+                        <strong>議論ログ：</strong>冷静さを5回復。使用回数5回。
+                    </div>
+                    <div class="help-item">
+                        <strong>栄養ドリンク：</strong>精神力を15回復するが、冷静さを10消費。使用回数2回。
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h3>🔥 状態異常</h3>
+                    <div class="help-item">
+                        <strong>炎上：</strong>毎ターン、最大精神力の5%のダメージを受ける。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-screen">
+            <h2 class="result-title" id="result-title"></h2>
+            <div class="stats" id="result-stats"></div>
+            <button onclick="nextBattle()" id="next-btn">次の戦いへ</button>
+            <button onclick="location.reload()" id="restart-btn" class="hidden">最初から</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
